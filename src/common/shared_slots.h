@@ -121,6 +121,11 @@
 //  [160]       PlayerStateMachine.Weapon value                redscript -> plugin -> overlay
 //  [161]       ADS AimInTimeRemaining                         redscript -> plugin -> overlay
 //  [162]       PublicSafeToReady transition active (0/1)      redscript -> plugin -> overlay
+//  [163]       player scene tier (GameplayTier int: 0=Tier1_FullGameplay ..
+//              3=Tier4_FPPCinematic, 4=Tier5_Cinematic)   VRIK CET -> hook
+//  [164]       cutscene VRIK-suspend threshold, encoded (0 = disabled; else the
+//              hook suspends the WHOLE body+arm solve while [163] >= [164]-1)
+//              stereo/overlay (LiveControls) -> hook
 // ============================================================================
 
 namespace vrshared {
@@ -161,4 +166,10 @@ constexpr int kAiming            = 159;
 constexpr int kWeaponPsmState    = 160;
 constexpr int kAimInRemaining    = 161;
 constexpr int kSafeToReady       = 162;
+// Cutscene body suspend. [163] is the live player GameplayTier int published by the VRIK CET mod
+// (0 = Tier1_FullGameplay .. 3 = Tier4_FPPCinematic, 4 = Tier5_Cinematic). [164] is the encoded
+// suspend threshold from the overlay: 0 = feature off, otherwise the VRIK hook fully suspends the
+// body+arm solve (leaving the engine's authored cinematic pose) while sceneTier >= [164] - 1.
+constexpr int kSceneTier         = 163;
+constexpr int kCutsceneSuspendEnc = 164;
 } // namespace vrshared

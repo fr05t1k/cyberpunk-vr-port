@@ -2350,6 +2350,23 @@ extern "C" inline void* Hooked_AnimPoseApply(void* a1, void* a2, void* a3, unsig
 
                 VRIK_ApplyNonVrikAdsMuzzleStabilizer(boneBuf);
 
+                // CUTSCENE FULL-SUSPEND. During scripted scenes / cinematics the engine plays a
+                // fully authored body+arm animation; letting VRIK keep solving fights it and the
+                // avatar looks wrong. The VRIK CET mod publishes the live GameplayTier into raw
+                // slot [163] and the overlay publishes an encoded threshold into [164] (0 = off;
+                // else suspend while tier >= [164]-1). Read RAW here (NOT SharedPose: the seqlock
+                // snapshot only latches [0..126], so 163/164 are out of that array). We bail before
+                // any bone write, leaving the engine's native cinematic pose untouched -- and after
+                // ++g_AnimPoseMatchCalls above, so the CET desync detector stays healthy and does
+                // not re-arm in a storm during the scene.
+                if (g_pSharedHands) {
+                    const int sceneTier = static_cast<int>(g_pSharedHands[163] + 0.5f);
+                    const int suspendEnc = static_cast<int>(g_pSharedHands[164] + 0.5f);
+                    if (suspendEnc > 0 && sceneTier >= (suspendEnc - 1)) {
+                        return result;
+                    }
+                }
+
                 // SMOKE FINGER-HOLD (fingers-only grip). Runs on EVERY player pass, BEFORE
                 // the solve/replay split, so the curl is bit-identical across the 4-5
                 // passes/tick -> no finger flicker. The original ran at the top of this
